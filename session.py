@@ -1,5 +1,7 @@
 import uuid
 
+MAX_HISTORY_MESSAGES = 50
+
 
 class Session:
 
@@ -25,11 +27,16 @@ class Session:
         self.city = city
         self.log(f"Ville définie : {city}")
 
+    def _trim_history(self):
+        if len(self.messages) > MAX_HISTORY_MESSAGES:
+            self.messages = self.messages[-MAX_HISTORY_MESSAGES:]
+
     def add_user_message(self, content: str):
         self.messages.append({
             "role": "user",
             "content": content
         })
+        self._trim_history()
         preview = content[:60] + "..." if len(content) > 60 else content
         self.log(f"User : {preview}")
 
@@ -38,22 +45,9 @@ class Session:
             "role": "assistant",
             "content": content
         })
+        self._trim_history()
         preview = content[:60] + "..." if len(content) > 60 else content
         self.log(f"Assistant : {preview}")
 
     def get_history(self, limit: int = 10) -> list:
         return self.messages[-limit:]
-
-    def format_history_for_prompt(self, limit: int = 10) -> str:
-        history = self.get_history(limit)
-
-        if not history:
-            return ""
-
-        formatted = "HISTORIQUE DE CONVERSATION :\n"
-
-        for msg in history:
-            role = "Utilisateur" if msg["role"] == "user" else "Toi"
-            formatted += f"{role}: {msg['content']}\n"
-
-        return formatted

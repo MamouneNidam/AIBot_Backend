@@ -48,7 +48,7 @@ def get_condition(code: int) -> str:
     return WEATHER_CODES.get(code, "conditions inconnues")
 
 
-async def get_weather(city: str = "lyon", postal_code: str = "69000") -> dict | None:
+async def get_weather(city: str = "lyon") -> dict | None:
 
     coords = CITIES.get(city.lower())
 

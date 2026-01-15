@@ -1,11 +1,12 @@
 import httpx
 import re
-from weather_scraper import get_weather, CITIES
+from weather_scraper import get_weather, CITIES, get_condition
 from session import Session
 from wardrobe import format_wardrobe_for_prompt, get_random_wardrobe
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL = "llama3.1:8b"
+OLLAMA_TIMEOUT = 120.0
 
 GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
 
@@ -87,17 +88,7 @@ async def get_weather_for_city(city_name: str) -> dict | None:
         data = response.json()
         current = data["current_weather"]
 
-        weather_codes = {
-            0: "ensoleillé", 1: "dégagé", 2: "partiellement nuageux", 3: "couvert",
-            45: "brouillard", 48: "brouillard givrant",
-            51: "bruine légère", 53: "bruine", 55: "bruine dense",
-            61: "pluie légère", 63: "pluie", 65: "pluie forte",
-            71: "neige légère", 73: "neige", 75: "neige forte",
-            80: "averses", 81: "averses modérées", 82: "averses fortes",
-            95: "orage", 96: "orage avec grêle", 99: "orage violent"
-        }
-
-        condition = weather_codes.get(current["weathercode"], "inconnu")
+        condition = get_condition(current["weathercode"])
 
         return {
             "temperature": f"{current['temperature']}°C",
@@ -169,18 +160,33 @@ async def ask(question: str, session: Session) -> str:
 
     messages.append({"role": "user", "content": question})
 
-    async with httpx.AsyncClient(timeout=60.0) as client:
-        response = await client.post(OLLAMA_URL, json={
-            "model": MODEL,
-            "messages": messages,
-            "stream": False
-        })
+    try:
+        async with httpx.AsyncClient(timeout=OLLAMA_TIMEOUT) as client:
+            response = await client.post(OLLAMA_URL, json={
+                "model": MODEL,
+                "messages": messages,
+                "stream": False
+            })
 
-        data = response.json()
+            if response.status_code != 200:
+                session.log(f"Erreur Ollama HTTP {response.status_code}")
+                return "Désolé, j'ai un petit souci technique. Réessaie dans quelques secondes !"
 
-        assistant_response = data["message"]["content"]
+            data = response.json()
 
-        session.add_user_message(question)
-        session.add_assistant_message(assistant_response)
+            assistant_response = data["message"]["content"]
 
-        return assistant_response
+            session.add_user_message(question)
+            session.add_assistant_message(assistant_response)
+
+            return assistant_response
+
+    except httpx.TimeoutException:
+        session.log("Timeout Ollama - le modèle met trop de temps")
+        return "Désolé, je mets trop de temps à réfléchir. Réessaie avec une question plus simple !"
+    except httpx.ConnectError:
+        session.log("Erreur de connexion à Ollama - le serveur n'est pas démarré")
+        return "Je ne peux pas me connecter à mon cerveau... Vérifie qu'Ollama est bien lancé !"
+    except Exception as e:
+        session.log(f"Erreur Ollama inattendue : {e}")
+        return "Oups, quelque chose s'est mal passé. Réessaie !"

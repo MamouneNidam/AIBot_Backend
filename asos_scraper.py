@@ -69,7 +69,8 @@ async def search_asos(query: str, max_price: int = None, limit: int = 5) -> list
                         "image_url": image_url
                     })
 
-                except Exception:
+                except Exception as e:
+                    print(f"[ASOS] Erreur parsing article : {e}")
                     continue
 
             return products

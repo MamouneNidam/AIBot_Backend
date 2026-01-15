@@ -5,7 +5,7 @@ from PIL import Image
 from datetime import datetime
 from wardrobe import sort_items_for_outfit
 
-RESULT_DIR = "result"
+RESULT_DIR = os.path.join(os.path.dirname(__file__), "result")
 
 ITEM_WIDTH = 150
 ITEM_HEIGHT = 180
@@ -23,8 +23,12 @@ async def download_image(url: str) -> Image.Image | None:
             response = await client.get(url, follow_redirects=True)
             if response.status_code == 200:
                 return Image.open(BytesIO(response.content))
-    except Exception:
-        pass
+            else:
+                print(f"[Spritesheet] Erreur téléchargement image {url} : HTTP {response.status_code}")
+    except httpx.TimeoutException:
+        print(f"[Spritesheet] Timeout téléchargement image {url}")
+    except Exception as e:
+        print(f"[Spritesheet] Erreur téléchargement image {url} : {e}")
     return None
 
 

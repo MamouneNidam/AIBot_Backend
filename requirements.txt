@@ -1,3 +1,6 @@
 fastapi
 uvicorn
 websockets
+httpx
+beautifulsoup4
+pillow

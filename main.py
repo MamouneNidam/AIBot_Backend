@@ -1,5 +1,7 @@
 import re
-from fastapi import FastAPI, WebSocket
+import json
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
 from ollama_client import ask
 from weather_scraper import get_weather
 from session import Session
@@ -8,6 +10,14 @@ from spritesheet import create_spritesheet
 from asos_scraper import search_asos, format_asos_results
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/weather")
@@ -54,56 +64,77 @@ async def chat(websocket: WebSocket):
     session = Session()
     session.log("Client WebSocket connecté")
 
-    while True:
-        message = await websocket.receive()
-        question = message["text"]
+    try:
+        while True:
+            message = await websocket.receive()
 
-        if session.waiting_for_budget:
-            budget = extract_budget(question)
+            if message["type"] == "websocket.disconnect":
+                break
 
-            if budget:
-                session.log(f"Budget détecté : {budget}€ pour {session.missing_item}")
+            question = message.get("text")
+            if not question:
+                continue
 
-                products = await search_asos(session.missing_item, max_price=budget)
-                response = format_asos_results(products, session.missing_item)
+            if session.waiting_for_budget:
+                budget = extract_budget(question)
 
-                session.waiting_for_budget = False
-                session.missing_item = None
+                if budget:
+                    session.log(f"Budget détecté : {budget}€ pour {session.missing_item}")
+
+                    products = await search_asos(session.missing_item, max_price=budget)
+                    response = format_asos_results(products, session.missing_item)
+
+                    session.waiting_for_budget = False
+                    session.missing_item = None
+                else:
+                    response = "J'ai pas compris ton budget. Dis-moi un montant en euros, genre '50€' ou '100 euros max'."
+
+                await websocket.send_text(response)
+                continue
+
+            response = await ask(question, session)
+            session.log(f"État actuel : {session.summary()}")
+
+            missing_match = re.search(r"MISSING\s*:\s*(.+?)(?:\n|$)", response)
+
+            if missing_match:
+                session.missing_item = missing_match.group(1).strip()
+                session.waiting_for_budget = True
+                session.log(f"Article manquant détecté : {session.missing_item}")
+
+                response = re.sub(r"\s*MISSING\s*:.+?(?:\n|$)", "", response)
+                response = response.strip() + "\n\nC'est quoi ton budget max ?"
+
+                await websocket.send_text(response)
+                continue
+
+            outfit_match = re.search(r"OUTFIT\s*:\s*\[?([0-9,\s]+)\]?", response)
+            spritesheet_path = None
+
+            if outfit_match:
+                ids = [id.strip() for id in outfit_match.group(1).split(",")]
+                items = get_items_by_ids(ids)
+
+                if items:
+                    spritesheet_path = await create_spritesheet(items)
+                    session.log(f"Spritesheet créé : {spritesheet_path}")
+
+                response = re.sub(r"\s*OUTFIT\s*:\s*\[?[0-9,\s]+\]?", "", response)
+
+            if spritesheet_path:
+                await websocket.send_json({
+                    "type": "outfit",
+                    "message": response.strip(),
+                    "spritesheet": spritesheet_path,
+                    "items": [{"id": item["id"], "name": item["name"], "image_url": item["image_url"]} for item in items]
+                })
             else:
-                response = "J'ai pas compris ton budget. Dis-moi un montant en euros, genre '50€' ou '100 euros max'."
+                await websocket.send_text(response)
 
-            await websocket.send_text(response)
-            continue
-
-        response = await ask(question, session)
-        session.log(f"État actuel : {session.summary()}")
-
-        missing_match = re.search(r"MISSING\s*:\s*(.+?)(?:\n|$)", response)
-
-        if missing_match:
-            session.missing_item = missing_match.group(1).strip()
-            session.waiting_for_budget = True
-            session.log(f"Article manquant détecté : {session.missing_item}")
-
-            response = re.sub(r"\s*MISSING\s*:.+?(?:\n|$)", "", response)
-            response = response.strip() + "\n\nC'est quoi ton budget max ?"
-
-            await websocket.send_text(response)
-            continue
-
-        outfit_match = re.search(r"OUTFIT\s*:\s*\[?([0-9,\s]+)\]?", response)
-
-        if outfit_match:
-            ids = [id.strip() for id in outfit_match.group(1).split(",")]
-            items = get_items_by_ids(ids)
-
-            if items:
-                filepath = await create_spritesheet(items)
-                session.log(f"Spritesheet créé : {filepath}")
-
-            response = re.sub(r"\s*OUTFIT\s*:\s*\[?[0-9,\s]+\]?", "", response)
-
-        await websocket.send_text(response)
+    except WebSocketDisconnect:
+        session.log("Client WebSocket déconnecté")
+    except Exception as e:
+        session.log(f"Erreur WebSocket : {e}")
 
 
 if __name__ == "__main__":

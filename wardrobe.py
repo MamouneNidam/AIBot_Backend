@@ -1,14 +1,30 @@
 import json
+import os
 
-KNOWLEDGEBASE_PATH = "knowledgebase.json"
+KNOWLEDGEBASE_PATH = os.path.join(os.path.dirname(__file__), "knowledgebase.json")
 
 OUTFIT_ORDER = ["couvre-chef", "haut", "bas", "chaussures", "accessoire"]
 
+_wardrobe_cache = None
+
 
 def load_wardrobe() -> list:
-    with open(KNOWLEDGEBASE_PATH, "r") as f:
-        data = json.load(f)
-    return data["items"]
+    global _wardrobe_cache
+
+    if _wardrobe_cache is not None:
+        return _wardrobe_cache
+
+    try:
+        with open(KNOWLEDGEBASE_PATH, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        _wardrobe_cache = data["items"]
+        return _wardrobe_cache
+    except FileNotFoundError:
+        print(f"Erreur : fichier {KNOWLEDGEBASE_PATH} introuvable")
+        return []
+    except json.JSONDecodeError as e:
+        print(f"Erreur : JSON invalide dans {KNOWLEDGEBASE_PATH} - {e}")
+        return []
 
 
 def get_item_by_id(item_id: str) -> dict | None:
