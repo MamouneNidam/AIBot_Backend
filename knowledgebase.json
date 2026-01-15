@@ -1,0 +1,137 @@
+{
+  "items": [
+    {
+      "id": "1",
+      "name": "T-shirt blanc",
+      "type": "haut",
+      "color": "blanc",
+      "image_url": "https://png.pngtree.com/png-clipart/20230427/ourmid/pngtree-white-t-shirt-isolated-on-background-png-image_6736641.png"
+    },
+    {
+      "id": "2",
+      "name": "T-shirt noir",
+      "type": "haut",
+      "color": "noir",
+      "image_url": "https://png.pngtree.com/png-clipart/20230429/ourmid/pngtree-black-regular-fit-t-shirt-mockup-png-image_6740848.png"
+    },
+    {
+      "id": "3",
+      "name": "T-shirt navy",
+      "type": "haut",
+      "color": "navy",
+      "image_url": "https://www.ateliertuffery.com/cdn/shop/files/t-shirt-homme-100-coton-bio-bleu-marine-3.jpg?v=1711623536&width=500.png"
+    },
+    {
+      "id": "4",
+      "name": "T-shirt gris",
+      "type": "haut",
+      "color": "gris",
+      "image_url": "https://png.pngtree.com/png-vector/20240205/ourlarge/pngtree-gray-t-shirt-mockup-realistic-t-shirt-png-image_11645679.png"
+    },
+    {
+      "id": "5",
+      "name": "Chemise blanche",
+      "type": "haut",
+      "color": "blanc",
+      "image_url": "https://e7.pngegg.com/pngimages/1012/113/png-clipart-t-shirt-dress-shirt-sleeve-blouse-t-shirt-white-fashion-thumbnail.png"
+    },
+    {
+      "id": "6",
+      "name": "Chemise bleu",
+      "type": "haut",
+      "color": "bleu",
+      "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQI-4eTvNTUXhH9wP1kltFcXq0QznwejqhEtg&s.png"
+    },
+    {
+      "id": "7",
+      "name": "Chemise beige",
+      "type": "haut",
+      "color": "beige",
+      "image_url": "https://www.schott-store.com/cdn/shop/files/shrofml__beige__1.webp?v=1743774914.png"
+    },
+    {
+      "id": "8",
+      "name": "Jean gris",
+      "type": "bas",
+      "color": "gris",
+      "image_url": "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTBrDpO4w0oMsMyrHGgJdAWXOhXhLTUwj_ZzQ&s.png"
+    },
+    {
+      "id": "9",
+      "name": "Jean bleu",
+      "type": "bas",
+      "color": "bleu",
+      "image_url": "https://png.pngtree.com/png-clipart/20231017/original/pngtree-blue-jeans-png-file-png-image_13328171.png"
+    },
+    {
+      "id": "10",
+      "name": "Jean blanc",
+      "type": "bas",
+      "color": "blanc",
+      "image_url": "https://store.jeangaillard.com/wp-content/uploads/2023/11/JEANS-BLANC-HTR103-168.png"
+    },
+    {
+      "id": "11",
+      "name": "Pantalon blanc",
+      "type": "bas",
+      "color": "blanc",
+      "image_url": "https://www.crafters.fr/images/stories/virtuemart/sols20/3731_pantalon_homme_jules_men_black_face.png"
+    },
+    {
+      "id": "12",
+      "name": "Pantalon noir",
+      "type": "bas",
+      "color": "noir",
+      "image_url": "https://png.pngtree.com/png-vector/20241227/ourlarge/pngtree-classic-black-formal-trousers-displayed-on-a-wooden-hanger-ideal-for-png-image_14911872.png"
+    },
+    {
+      "id": "13",
+      "name": "Pantalon beige",
+      "type": "bas",
+      "color": "beige",
+      "image_url": "https://www.crafters.fr/images/stories/virtuemart/product/mdb/MAKAR/PS_K740_BEIGE.png"
+    },
+    {
+      "id": "14",
+      "name": "Chaussure blanche",
+      "type": "chaussures",
+      "color": "blanche",
+      "image_url": "https://png.pngtree.com/png-vector/20250128/ourlarge/pngtree-white-shoes-png-image_15357252.png"
+    },
+    {
+      "id": "15",
+      "name": "Chaussures noire",
+      "type": "chaussures",
+      "color": "noir",
+      "image_url": "https://leblogdemonsieur.com/wp-content/uploads/2020/08/veja-v10-noir-homme-basket.png?x57762.png"
+    },
+    {
+      "id": "16",
+      "name": "Doudoune blanche",
+      "type": "haut",
+      "color": "blanc",
+      "image_url": "https://png.pngtree.com/png-vector/20250423/ourlarge/pngtree-white-puffer-jacket-winter-wear-isolated-on-transparent-background-png-image_16089463.png"
+    },
+    {
+      "id": "17",
+      "name": "Doudoune noir",
+      "type": "haut",
+      "color": "noir",
+      "image_url": "https://www.crafters.fr/images/stories/virtuemart/product/mdb/MAKAR/PS_K6121_BLACK.png"
+    },
+    {
+      "id": "18",
+      "name": "Birkenstock",
+      "type": "chaussures",
+      "color": "ecru",
+      "image_url": "https://e7.pngegg.com/pngimages/789/881/png-clipart-slipper-shoe-sandal-leather-birken-birken-pisa-brown-leather-thumbnail.png"
+    },
+    {
+      "id": "19",
+      "name": "Mocassin",
+      "type": "chaussures",
+      "color": "marron",
+      "image_url": "https://w7.pngwing.com/pngs/873/629/png-transparent-slip-on-shoe-slipper-suede-leather-mocassin-brown-leather-fashion-thumbnail.png"
+    }
+  ]
+}
